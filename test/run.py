@@ -428,6 +428,17 @@ def main():
             check("DI DWG, " + name, d, TOL_DI,
                   "   (codigo 10 bits: %d)" % max_code_diff([ref[i] for i in keep], [got[i] for i in keep]))
 
+        # arriba de ~9.9 en DI el valor lineal ya no cabe en float; darktable deja el infinito en 1e6
+        inf = float("inf")
+        p = preset_params("scene-referred-default")
+        white = Path(tmp) / "chart_white.f32"
+        write_f32(white, [(1e6, 1e6, 1e6)])
+        ref = run.reference(p, white)
+        for mode, name, levels in ((0, "DI DWG", (2, 5, 9, 10, 20, inf)), (1, "lineal DWG", (1e6, 1e20, 3e38, inf))):
+            write_f32(white, [(v, v, v) for v in levels])
+            got = run.dctl(dict(dctl_controls(p), p_input=mode), white)
+            check("blanco mas alla del rango, " + name, max_diff(ref * len(levels), got)[0], TOL_DI)
+
         print("\nsalidas codificadas (contra la salida lineal del DCTL):")
         p = preset_params("scene-referred-default")
         base_ui = dctl_controls(p)

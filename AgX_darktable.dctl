@@ -1093,6 +1093,14 @@ __DEVICE__ float agx_di_to_linear(float v)
   return v <= DI_LOG_CUT ? v / DI_M : _exp2f(v / DI_C - DI_B) - DI_A;
 }
 
+// inf - inf en la matriz de DWG da NaN, y agx_sanitize volveria negro a un blanco
+__DEVICE__ float3 agx_limit3(float3 v)
+{
+  return make_float3(v.x > 1e30f ? 1e30f : (v.x < -1e30f ? -1e30f : v.x),
+                     v.y > 1e30f ? 1e30f : (v.y < -1e30f ? -1e30f : v.y),
+                     v.z > 1e30f ? 1e30f : (v.z < -1e30f ? -1e30f : v.z));
+}
+
 __DEVICE__ float agx_srgb_oetf(float x)
 {
   return x <= 0.0031308f ? 12.92f * x : 1.055f * _powf(x, 1.0f / 2.4f) - 0.055f;
@@ -1264,7 +1272,7 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
   float3 rgb = make_float3(p_R, p_G, p_B);
   if(p_input == IN_DI_DWG)
     rgb = make_float3(agx_di_to_linear(rgb.x), agx_di_to_linear(rgb.y), agx_di_to_linear(rgb.z));
-  if(p_input != IN_LIN_REC2020) rgb = agx_apply(rgb, agx_dwg_to_rec2020());
+  if(p_input != IN_LIN_REC2020) rgb = agx_apply(agx_limit3(rgb), agx_dwg_to_rec2020());
   if(p_exposure != 0.0f)
   {
     const float gain = _exp2f(p_exposure);
