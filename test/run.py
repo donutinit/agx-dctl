@@ -255,9 +255,9 @@ def max_diff(a, b):
     worst, where = 0.0, None
     for i, (pa, pb) in enumerate(zip(a, b)):
         for ca, cb in zip(pa, pb):
-            if math.isnan(ca) and math.isnan(cb):
+            if ca == cb or (math.isnan(ca) and math.isnan(cb)):
                 continue
-            if math.isnan(ca) or math.isnan(cb):
+            if not (math.isfinite(ca) and math.isfinite(cb)):
                 return float("inf"), i
             d = abs(ca - cb) / max(1.0, abs(ca))
             if d > worst:
