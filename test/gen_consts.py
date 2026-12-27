@@ -139,6 +139,8 @@ def presets_block():
 
 
 def main():
+    # con un dtref viejo saldrian las constantes de la version anterior de darktable
+    subprocess.run(["make", "-s", "-C", str(HERE), "build/dtref"], check=True)
     text = DCTL.read_text()
     start = text.index(BEGIN) + len(BEGIN)
     end = text.index(END)

@@ -3,20 +3,17 @@ CC = cc
 CFLAGS = -O2 -fno-fast-math
 BUILD = build
 LCMS = upstream/lcms2
-LCMS_SRC = $(wildcard $(LCMS)/src/*.c)
-LCMS_OBJ = $(patsubst $(LCMS)/src/%.c,$(BUILD)/lcms2/%.o,$(LCMS_SRC))
 
 all: $(BUILD)/dtref $(BUILD)/dctl_run $(BUILD)/dctl_run_gpusim
 
 upstream/darktable/agx.c:
 	./fetch.sh
 
-$(BUILD)/lcms2/%.o: $(LCMS)/src/%.c
-	@mkdir -p $(dir $@)
-	$(CC) -O2 -I$(LCMS)/include -c $< -o $@
-
-$(BUILD)/liblcms2.a: $(LCMS_OBJ)
-	ar rcs $@ $^
+# la lista de fuentes la saca el shell y no make: en un clon limpio fetch.sh las baja ya empezado el make
+$(BUILD)/liblcms2.a: upstream/darktable/agx.c
+	@mkdir -p $(BUILD)/lcms2
+	cd $(BUILD)/lcms2 && $(CC) -O2 -I../../$(LCMS)/include -c ../../$(LCMS)/src/*.c
+	ar rcs $@ $(BUILD)/lcms2/*.o
 
 $(BUILD)/dtref_extract.inc: extract.py upstream/darktable/agx.c
 	python3 extract.py upstream/darktable $@
