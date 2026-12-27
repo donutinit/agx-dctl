@@ -12,8 +12,11 @@ for f in src/iop/agx.c src/common/colorspaces.c src/common/colorspaces.h \
     "https://raw.githubusercontent.com/darktable-org/darktable/$DT_TAG/$f"
 done
 if [ ! -d upstream/lcms2 ]; then
-  mkdir -p upstream/lcms2
+  # se arma aparte: si la descarga falla a medias, la siguiente corrida la repite
+  rm -rf upstream/lcms2.tmp
+  mkdir -p upstream/lcms2.tmp
   curl -sSfL "https://codeload.github.com/mm2/Little-CMS/tar.gz/refs/tags/$LCMS_TAG" \
-    | tar -xz -C upstream/lcms2 --strip-components=1
+    | tar -xz -C upstream/lcms2.tmp --strip-components=1
+  mv upstream/lcms2.tmp upstream/lcms2
 fi
 echo "darktable $DT_TAG y $LCMS_TAG listos en test/upstream"
